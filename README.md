@@ -32,16 +32,6 @@ cd "..\..\Backend"
 npm install
 ```
 
-Create `Backend\.env` with your MongoDB connection string:
-
-```dotenv
-MONGODB_URI=mongodb://127.0.0.1:27017/skilltrack
-PORT=5000
-CLIENT_URL=http://localhost:5173
-```
-
-`MONGODB_URI` is required. `PORT` and `CLIENT_URL` are optional; the defaults are `5000` and `http://localhost:5173`.
-
 ## Run locally
 
 Open two terminals from the repository root.
@@ -77,5 +67,3 @@ The generated frontend files are placed in `Frontend\.--\dist`.
 - `/api/users`
 - `/api/skills`
 - `/api/goals`
-
-Keep environment files and credentials out of version control. Do not commit `Backend\.env`.
