@@ -1,58 +1,17 @@
 import User from '../models/user.js';
 
-export async function getUsers(req, res, next) {
+export async function getCurrentUser(req, res, next) {
     try {
-        const users = await User.find().sort({ createdAt: -1 });
-        res.json(users);
-    } catch (error) {
-        next(error);
-    }
-}
-
-export async function getUser(req, res, next) {
-    try {
-        const user = await User.findById(req.params.id);
+        const user = await User.findById(req.userId).select('name email');
         if (!user) {
-            return res.status(404).json({ message: 'User not found' });
+            return res.status(404).json({ message: 'Account not found' });
         }
-        res.json(user);
-    } catch (error) {
-        next(error);
-    }
-}
-
-export async function createUser(req, res, next) {
-    try {
-        const user = await User.create(req.body);
-        res.status(201).json(user);
-    } catch (error) {
-        next(error);
-    }
-}
-
-export async function updateUser(req, res, next) {
-    try {
-        const user = await User.findByIdAndUpdate(req.params.id, req.body, {
-            new: true,
-            runValidators: true,
+        return res.json({
+            id: user._id.toString(),
+            name: user.name,
+            email: user.email,
         });
-        if (!user) {
-            return res.status(404).json({ message: 'User not found' });
-        }
-        res.json(user);
     } catch (error) {
-        next(error);
-    }
-}
-
-export async function deleteUser(req, res, next) {
-    try {
-        const user = await User.findByIdAndDelete(req.params.id);
-        if (!user) {
-            return res.status(404).json({ message: 'User not found' });
-        }
-        res.status(204).end();
-    } catch (error) {
-        next(error);
+        return next(error);
     }
 }

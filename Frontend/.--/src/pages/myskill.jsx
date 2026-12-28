@@ -1,30 +1,39 @@
 import { useState } from 'react';
 import Skillset from '../components/skillset.jsx';
 
-function MySkill({ skills, setSkills }) {
+function MySkill({ skills, onAddSkill }) {
     const [name, setName] = useState('');
     const [category, setCategory] = useState('');
     const [progress, setProgress] = useState('0');
+    const [error, setError] = useState('');
 
-    function addSkill(event) {
+    async function addSkill(event) {
         event.preventDefault();
 
         if (name.trim() === '' || category.trim() === '') {
-            alert('Enter a skill name and category.');
+            setError('Enter a skill name and category.');
             return;
         }
 
-        const newSkill = {
-            id: Date.now(),
-            name: name.trim(),
-            category: category.trim(),
-            progress: Number(progress),
-        };
+        const progressValue = Number(progress);
+        if (!Number.isFinite(progressValue) || progressValue < 0 || progressValue > 100) {
+            setError('Progress must be between 0 and 100.');
+            return;
+        }
 
-        setSkills([...skills, newSkill]);
-        setName('');
-        setCategory('');
-        setProgress('0');
+        setError('');
+        try {
+            await onAddSkill({
+                name: name.trim(),
+                category: category.trim(),
+                progress: progressValue,
+            });
+            setName('');
+            setCategory('');
+            setProgress('0');
+        } catch (requestError) {
+            setError(requestError.message);
+        }
     }
 
     return (
@@ -93,6 +102,11 @@ function MySkill({ skills, setSkills }) {
                             Add skill
                         </button>
                     </form>
+                    {error && (
+                        <p role="alert" className="mt-3 text-sm text-rose-700">
+                            {error}
+                        </p>
+                    )}
                 </section>
 
                 <section className="rounded-2xl border border-white/60 bg-white p-6 shadow-2xl shadow-purple-950/30 sm:p-8">
@@ -106,7 +120,7 @@ function MySkill({ skills, setSkills }) {
                     <div className="grid gap-4 sm:grid-cols-2">
                         {skills.map((skill) => (
                             <Skillset
-                                key={skill.id}
+                                key={skill._id}
                                 name={skill.name}
                                 category={skill.category}
                                 progress={skill.progress}

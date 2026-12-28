@@ -5,8 +5,10 @@ SkillTrack is a learning progress tracker with a React dashboard for organizing 
 ## Features
 
 - View a dashboard summary of skills, goals, and average skill progress.
+- Create an account and sign in to keep each person's data private.
 - Add skills with a category and progress percentage.
 - Add, complete, and delete learning goals.
+- Save skills and goals to MongoDB through the API.
 - Access the backend health endpoint at `/api/health`.
 
 ## Tech stack
@@ -61,9 +63,15 @@ npm run build
 
 The generated frontend files are placed in `Frontend\.--\dist`.
 
+## Deployment
+
+Netlify and Render configuration is included in `netlify.toml` and `render.yaml`. See [DEPLOYMENT.md](./DEPLOYMENT.md) for the deployment sequence.
+
 ## API routes
 
 - `GET /api/health`
-- `/api/users`
-- `/api/skills`
-- `/api/goals`
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `GET /api/users/me` (authenticated)
+- `/api/skills` (authenticated)
+- `/api/goals` (authenticated)

@@ -65,7 +65,7 @@ function Dashboard({ skills, goals }) {
                         <div className="grid gap-4 sm:grid-cols-2">
                             {skills.map((skill) => (
                                 <Skillset
-                                    key={skill.id}
+                                    key={skill._id}
                                     name={skill.name}
                                     category={skill.category}
                                     progress={skill.progress}
@@ -92,7 +92,7 @@ function Dashboard({ skills, goals }) {
                         <ul className="space-y-3">
                             {goals.map((goal) => (
                                 <li
-                                    key={goal.id}
+                                    key={goal._id}
                                     className="rounded-xl border border-slate-200 p-4 text-slate-700"
                                 >
                                     {goal.title}

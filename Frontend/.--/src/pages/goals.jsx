@@ -1,36 +1,43 @@
 import { useState } from 'react';
 
-function Goals({ goals, setGoals }) {
+function Goals({ goals, onAddGoal, onToggleGoal, onDeleteGoal }) {
     const [newGoal, setNewGoal] = useState('');
+    const [error, setError] = useState('');
 
-    function addGoal(event) {
+    async function addGoal(event) {
         event.preventDefault();
 
         const title = newGoal.trim();
         if (title === '') {
-            alert('Please Enter a Goal');
+            setError('Please enter a goal.');
             return;
         }
 
-        const goal = { id: Date.now(), title, completed: false };
-        setGoals([...goals, goal]);
-        setNewGoal('');
+        setError('');
+        try {
+            await onAddGoal(title);
+            setNewGoal('');
+        } catch (requestError) {
+            setError(requestError.message);
+        }
     }
 
-    function toggleGoalCompletion(id) {
-        const updatedGoals = goals.map((goal) => {
-            if (goal.id === id) {
-                return { ...goal, completed: !goal.completed };
-            }
-            return goal;
-        });
-
-        setGoals(updatedGoals);
+    async function toggleGoal(goal) {
+        setError('');
+        try {
+            await onToggleGoal(goal);
+        } catch (requestError) {
+            setError(requestError.message);
+        }
     }
 
-    function deleteGoal(id) {
-        const remainingGoals = goals.filter((goal) => goal.id !== id);
-        setGoals(remainingGoals);
+    async function deleteGoal(goalId) {
+        setError('');
+        try {
+            await onDeleteGoal(goalId);
+        } catch (requestError) {
+            setError(requestError.message);
+        }
     }
 
     return (
@@ -75,6 +82,11 @@ function Goals({ goals, setGoals }) {
                             Add goal
                         </button>
                     </form>
+                    {error && (
+                        <p role="alert" className="mt-3 text-sm text-rose-700">
+                            {error}
+                        </p>
+                    )}
                 </section>
 
                 <section className="rounded-2xl border border-white/60 bg-white p-6 shadow-2xl shadow-purple-950/30 sm:p-8">
@@ -93,7 +105,7 @@ function Goals({ goals, setGoals }) {
                         <ul className="space-y-3">
                             {goals.map((goal) => (
                                 <li
-                                    key={goal.id}
+                                    key={goal._id}
                                     className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between"
                                 >
                                     <span
@@ -108,14 +120,14 @@ function Goals({ goals, setGoals }) {
                                     <div className="flex shrink-0 gap-2">
                                         <button
                                             type="button"
-                                            onClick={() => toggleGoalCompletion(goal.id)}
+                                            onClick={() => toggleGoal(goal)}
                                             className="rounded-lg bg-violet-100 px-3 py-2 text-sm font-semibold text-violet-800 transition hover:bg-violet-200 focus:outline-none focus:ring-4 focus:ring-violet-100"
                                         >
                                             {goal.completed ? 'Undo' : 'Complete'}
                                         </button>
                                         <button
                                             type="button"
-                                            onClick={() => deleteGoal(goal.id)}
+                                            onClick={() => deleteGoal(goal._id)}
                                             className="rounded-lg bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 focus:outline-none focus:ring-4 focus:ring-rose-100"
                                         >
                                             Delete
